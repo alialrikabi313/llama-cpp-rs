@@ -318,11 +318,11 @@ impl<'model> LlamaVocab<'model> {
         remove_special: bool,
         unparse_special: bool,
     ) -> Vec<u8> {
-        // `tokens.len() * 2 - 1` below underflows for an empty slice.
-        if tokens.is_empty() {
-            return Vec::new();
-        }
-        let tokens_estimation = std::cmp::max(8, (tokens.len() * 2) - usize::from(remove_special));
+        // Saturating, because `tokens` may be empty.
+        let tokens_estimation = std::cmp::max(
+            8,
+            (tokens.len() * 2).saturating_sub(usize::from(remove_special)),
+        );
         let mut output = Vec::with_capacity(tokens_estimation);
         self.detokenize_into(tokens, &mut output, remove_special, unparse_special);
         output
